@@ -81,3 +81,5 @@ Scope: every 52 HTML page in this folder, plus shared CSS, Firebase code, links,
 ## Verification note
 
 All local HTML, links, assets, forms, metadata, and script paths were inspected. Visual browser rendering could not be run in this environment because the browser security policy blocks local `file://` pages and this workspace has no available local web-server runtime. Run a final visual/responsive pass after hosting the site on a preview URL.
+ ## new update is coming soon.
+ 
