@@ -53,7 +53,8 @@ if (form) {
       form.reset();
     } catch (error) {
       console.error('Enquiry submission failed:', error.code);
-      status.textContent = 'Your request could not be confirmed. Your details are still here. Please retry or call +91 79839 10795.';
+      const supportNumbers = config.venture === 'academy' ? '+91 79839 10795 or +91 70373 31690' : '+91 79839 10795';
+      status.textContent = `Your request could not be confirmed. Your details are still here. Please retry or call ${supportNumbers}.`;
     } finally {
       saving = false; button.disabled = false; button.textContent = label;
     }

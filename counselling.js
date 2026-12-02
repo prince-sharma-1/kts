@@ -54,7 +54,7 @@ form.addEventListener('submit', async event => {
     status.classList.add('success');
   } catch (error) {
     console.error('Counselling request failed:', error);
-    status.textContent = 'We could not send your request right now. Please try again or call +91 79839 10795.';
+  status.textContent = 'We could not send your request right now. Please try again or call +91 79839 10795 or +91 70373 31690.';
     status.classList.add('error');
   } finally {
     status.hidden = false;
