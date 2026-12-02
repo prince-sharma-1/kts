@@ -41,7 +41,7 @@
     '/project_management.html': ['Project Management Course in Etawah | KTS Education Center', 'Learn project management at KTS Education Center in Etawah. Explore practical training and course information.'],
     '/python.html': ['Python Course in Etawah | KTS Education Center', 'Learn Python programming at KTS Education Center in Etawah. Explore practical training and course information.'],
     '/Web_developement.html': ['Web Development Course in Etawah | KTS Education Center', 'Learn web development at KTS Education Center in Etawah. Explore practical training and course information.'],
-    '/kts%20group.html': ['KTS Enterprise | Six Ventures for Learning and Business Growth', 'Explore six KTS ventures across education, career skills, banking exams, hiring, digital marketing and business software.'],
+    '/kts%20group.html': ['KTS Enterprise | Seven Ventures for Learning and Business Growth', 'Discover Resourcify India and other KTS Enterprise ventures in education, banking exam preparation, IT recruitment, digital marketing and business software.'],
     '/kts-digital-solution.html': ['KTS Digital Solution | Digitize. Automate. Grow.', 'Websites, CRM, custom software and workflow automation for education businesses and SMEs. Explore KTS Launch, Growth, Transform and Edu.'],
     '/kts_it_home.html': ['KTS IT Solutions | IT Services and Hiring', 'Explore IT services and hiring support from KTS IT Solutions.'],
     '/kts_talent_solution.html': ['KTS Talent Solutions | Recruitment and Hiring Support', 'Explore recruitment and talent-hiring support from KTS Talent Solutions.'],
