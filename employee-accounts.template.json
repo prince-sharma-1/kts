@@ -5,11 +5,13 @@
     "Copy the Firebase Authentication UID.",
     "In Firestore, create a document inside the users collection using that UID as the document ID.",
     "Copy only the profile fields below into that Firestore document.",
+    "For a dual assignment, set role to project_manager and additionalRoles to an array containing business_development. Set managedVentures explicitly.",
     "Never store employee passwords in this file or commit real employee personal data to the repository."
   ],
   "allowedRoles": [
     "enterprise_owner",
     "operations_manager",
+    "project_manager",
     "business_development",
     "developer",
     "specialist"
@@ -29,6 +31,7 @@
       "email": "yashbhadauriyaofficial@gmail.com",
       "username": "Yash Bhadauriya",
       "role": "operations_manager",
+      "additionalRoles": [],
       "venture": "academy",
       "managedVentures": [
         "academy",
