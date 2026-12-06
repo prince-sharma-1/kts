@@ -2,7 +2,7 @@ import { auth, db } from './firebase.js';
 import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 
-const approvedRoles=new Set(['enterprise_owner','operations_manager','business_development','developer','specialist']);
+const approvedRoles=new Set(['enterprise_owner','operations_manager', 'project_manager','business_development','developer','specialist']);
 const loginUrl=`employee-login.html?redirect=${encodeURIComponent('kts-it-crm.html')}`;
 document.querySelector('#crmLogout').addEventListener('click',async()=>{await signOut(auth);location.replace(loginUrl)});
 

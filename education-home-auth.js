@@ -11,7 +11,7 @@ onAuthStateChanged(auth, async user => {
     if (!snapshot.exists()) return;
     const profile = snapshot.data();
     const managedVentures = Array.isArray(profile.managedVentures) ? profile.managedVentures : [];
-    const isEducationManager = ['enterprise_owner', 'operations_manager'].includes(profile.role)
+    const isEducationManager = ['enterprise_owner', 'operations_manager', 'project_manager'].includes(profile.role)
       && profile.active !== false
       && (profile.venture === 'education' || managedVentures.includes('education'));
     if (isEducationManager) {

@@ -2,7 +2,7 @@ import { auth, db } from './firebase.js';
 import { onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 
-const allowedRoles = new Set(['enterprise_owner', 'operations_manager', 'business_development', 'developer', 'specialist']);
+const allowedRoles = new Set(['enterprise_owner', 'operations_manager', 'project_manager', 'business_development', 'developer', 'specialist']);
 const form = document.querySelector('#loginForm');
 const emailInput = document.querySelector('#email');
 const passwordInput = document.querySelector('#password');

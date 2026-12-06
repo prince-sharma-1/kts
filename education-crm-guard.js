@@ -2,7 +2,7 @@ import { auth, db } from './firebase.js';
 import { onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 import { doc, getDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 
-const approvedRoles = new Set(['enterprise_owner', 'operations_manager']);
+const approvedRoles = new Set(['enterprise_owner', 'operations_manager', 'project_manager']);
 const loginUrl = `employee-login.html?redirect=${encodeURIComponent('kts-education-crm.html')}`;
 
 function showWorkspace(user, profile) {

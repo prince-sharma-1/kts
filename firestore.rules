@@ -14,13 +14,13 @@ service cloud.firestore {
       return request.auth != null
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('active', true) == true
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
-          in ['enterprise_owner', 'operations_manager', 'business_development', 'developer', 'specialist'];
+          in ['enterprise_owner', 'operations_manager', 'project_manager', 'business_development', 'developer', 'specialist'];
     }
 
     function operationsManagerOrOwner() {
       return staffRole()
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
-          in ['enterprise_owner', 'operations_manager'];
+          in ['enterprise_owner', 'operations_manager', 'project_manager'];
     }
 
     function educationManagerOrOwner() {
@@ -45,10 +45,15 @@ service cloud.firestore {
         );
     }
 
+    function hasBusinessDevelopment(profile) {
+      return profile.role == 'business_development'
+        || 'business_development' in profile.get('additionalRoles', []);
+    }
+
     function canReadEnterpriseRecord(record) {
       return operationsManagerOrOwner()
         || (request.auth != null
-          && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'business_development'
+          && hasBusinessDevelopment(get(/databases/$(database)/documents/users/$(request.auth.uid)).data)
           && record.accessGroup == 'sales')
         || (request.auth != null
           && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role in ['developer', 'specialist']
@@ -92,12 +97,12 @@ service cloud.firestore {
     function canManageEnquiry(ventureId) {
       let profile = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
       return staffRole() && (profile.role == 'enterprise_owner'
-        || (profile.role in ['operations_manager', 'business_development']
+        || ((profile.role in ['operations_manager', 'project_manager'] || hasBusinessDevelopment(profile))
           && (profile.venture == ventureId
             || ventureId in profile.get('managedVentures', [])
             || (ventureId == 'digital' && (profile.venture == 'marketing'
               || 'marketing' in profile.get('managedVentures', [])))
-            || (ventureId == 'enterprise' && profile.role == 'operations_manager'))));
+            || (ventureId == 'enterprise' && profile.role in ['operations_manager', 'project_manager']))));
     }
 
     function validFollowUp() {

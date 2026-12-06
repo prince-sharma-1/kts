@@ -23,9 +23,9 @@ export function validateEnquiry(input) {
 export function enquiryVentures(profile) {
   if (profile.active === false) return [];
   if (profile.role === 'enterprise_owner') return [...ventures];
-  if (!['operations_manager', 'business_development'].includes(profile.role)) return [];
+  if (!['operations_manager', 'project_manager', 'business_development'].includes(profile.role)) return [];
   const assigned = new Set([profile.venture, ...(Array.isArray(profile.managedVentures) ? profile.managedVentures : [])]);
   if (assigned.has('marketing')) assigned.add('digital');
-  if (profile.role === 'operations_manager') assigned.add('enterprise');
+  if (['operations_manager', 'project_manager'].includes(profile.role)) assigned.add('enterprise');
   return [...assigned].filter(venture => ventures.has(venture));
 }

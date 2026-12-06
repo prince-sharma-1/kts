@@ -28,6 +28,19 @@ test('Firestore account and enquiry boundaries', { skip: !host }, async t => {
     const student = client('student'), publicDb = client(null), owner = client('owner'), manager = client('manager'), inactive = client('inactive');
     await seed('users/owner', { email: 'owner@example.com', role: 'enterprise_owner', venture: 'academy' });
     await seed('users/manager', { email: 'manager@example.com', role: 'operations_manager', venture: 'education' });
+    const projectManager = client('project-manager');
+    await seed('users/project-manager', {
+      role: 'project_manager', additionalRoles: ['business_development'],
+      venture: 'academy', managedVentures: ['academy', 'education', 'scorehigh', 'it', 'marketing']
+    });
+    await t.test('dual-role project manager can open all three staff dashboards', async () => {
+      for (const collection of ['enterpriseOperations', 'educationCrm', 'itCrm']) {
+        await fs.getDocs(fs.collection(projectManager, collection));
+      }
+      await denied(fs.updateDoc(fs.doc(projectManager, 'users/project-manager'), {
+        additionalRoles: ['enterprise_owner']
+      }));
+    });
     await seed('users/inactive', { email: 'inactive@example.com', role: 'enterprise_owner', venture: 'academy', active: false });
     const profile = () => ({ email: 'student@example.com', venture: 'academy', role: 'student', createdAt: fs.serverTimestamp(), profileCompleted: false });
     await t.test('public registration cannot create staff or managed access', async () => {

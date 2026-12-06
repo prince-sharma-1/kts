@@ -2,7 +2,7 @@ import { auth, db } from './firebase.js';
 import { signOut } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
 import { doc, getDoc, serverTimestamp, setDoc } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
 
-export const staffRoles = new Set(['enterprise_owner', 'operations_manager', 'business_development', 'developer', 'specialist']);
+export const staffRoles = new Set(['enterprise_owner', 'operations_manager', 'project_manager', 'business_development', 'developer', 'specialist']);
 const ventures = new Set(['academy', 'education', 'scorehigh', 'it', 'marketing']);
 export const legacyVenture = profile => profile?.venture
   || (profile?.batch === 'KTS Academy Student' ? 'academy' : profile?.batch === 'Banking Aspirant' ? 'scorehigh' : null);

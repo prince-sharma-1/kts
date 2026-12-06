@@ -15,7 +15,7 @@ const venture = document.body.dataset.venture;
 const portal = portals[venture];
 if (!portal) throw new Error('Unknown KTS venture portal.');
 const staffDestinationFor = profile => venture === 'education'
-  && ['enterprise_owner', 'operations_manager'].includes(profile?.role)
+  && ['enterprise_owner', 'operations_manager', 'project_manager'].includes(profile?.role)
   ? 'kts-education-crm.html'
   : venture === 'it'
     ? 'kts-it-crm.html'
