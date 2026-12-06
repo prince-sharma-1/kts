@@ -1,0 +1,25 @@
+a.kts-whatsapp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #74c8a6;
+  border-radius: 12px;
+  background: #b4f5da;
+  color: #0c382c;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+a.kts-whatsapp:hover {
+  background: #d4faea;
+  color: #0c382c;
+}
+
+a.kts-whatsapp:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
