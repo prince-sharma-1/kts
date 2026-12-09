@@ -1,15 +1,22 @@
 package in.ktsacademy.enterprise;
 
+import android.animation.ValueAnimator;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.graphics.Color;
+import android.graphics.Outline;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.view.WindowInsets;
+import android.view.animation.DecelerateInterpolator;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
@@ -19,6 +26,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.TextView;
@@ -29,12 +37,16 @@ import java.util.Locale;
 public final class MainActivity extends Activity {
     private static final String HOME = "https://www.ktsacademy.in/kts%20group.html";
     private static final int PICK_FILE = 1;
+    private static final long SPLASH_DURATION_MS = 5000;
+    private static final long SPLASH_FADE_MS = 260;
 
     private WebView site;
     private View connectionError;
     private ProgressBar progress;
     private ValueCallback<Uri[]> fileSelection;
     private String retryUrl = HOME;
+    private View startupSplash;
+    private final Runnable dismissSplash = this::fadeOutSplash;
 
     @SuppressLint("SetJavaScriptEnabled")
     @Override
@@ -129,7 +141,84 @@ public final class MainActivity extends Activity {
 
         setContentView(content);
         content.requestApplyInsets();
+        if (state == null && (Build.VERSION.SDK_INT < 26 || ValueAnimator.areAnimatorsEnabled())) {
+            showStartupSplash(content);
+        }
         if (state == null || site.restoreState(state) == null) site.loadUrl(HOME);
+    }
+
+    private void showStartupSplash(FrameLayout content) {
+        LinearLayout splash = new LinearLayout(this);
+        splash.setOrientation(LinearLayout.VERTICAL);
+        splash.setGravity(Gravity.CENTER);
+        splash.setPadding(dp(24), dp(24), dp(24), dp(24));
+        splash.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            new int[] {0xff153d32, 0xff102d26, 0xff081e19}));
+        splash.setClickable(true);
+        splash.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+
+        ImageView mark = new ImageView(this);
+        mark.setImageResource(R.drawable.kts_mark);
+        mark.setCameraDistance(dp(580));
+        mark.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), dp(24));
+            }
+        });
+        mark.setElevation(dp(16));
+        splash.addView(mark, new LinearLayout.LayoutParams(dp(96), dp(96)));
+
+        LinearLayout wordmark = new LinearLayout(this);
+        wordmark.setOrientation(LinearLayout.VERTICAL);
+        wordmark.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams wordmarkLayout = new LinearLayout.LayoutParams(-1, -2);
+        wordmarkLayout.topMargin = dp(22);
+        splash.addView(wordmark, wordmarkLayout);
+
+        TextView title = new TextView(this);
+        title.setText(R.string.app_name);
+        title.setTextColor(Color.WHITE);
+        title.setTextSize(28);
+        title.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        title.setGravity(Gravity.CENTER);
+        wordmark.addView(title, new LinearLayout.LayoutParams(-1, -2));
+
+        TextView tagline = new TextView(this);
+        tagline.setText(R.string.brand_tagline);
+        tagline.setTextColor(0xffb9f5d6);
+        tagline.setTextSize(13);
+        tagline.setLetterSpacing(.09f);
+        tagline.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams taglineLayout = new LinearLayout.LayoutParams(-1, -2);
+        taglineLayout.topMargin = dp(5);
+        wordmark.addView(tagline, taglineLayout);
+
+        mark.setAlpha(0.45f);
+        mark.setRotationY(-68f);
+        mark.setRotationX(16f);
+        mark.setScaleX(0.80f);
+        mark.setScaleY(0.80f);
+        wordmark.setAlpha(0f);
+        wordmark.setTranslationY(dp(8));
+
+        content.addView(splash, new FrameLayout.LayoutParams(-1, -1));
+        startupSplash = splash;
+        mark.animate().alpha(1f).rotationY(0f).rotationX(0f).scaleX(1f).scaleY(1f)
+            .setDuration(1450)
+            .setInterpolator(new DecelerateInterpolator()).start();
+        wordmark.animate().alpha(1f).translationY(0f).setStartDelay(620).setDuration(650)
+            .setInterpolator(new DecelerateInterpolator()).start();
+        splash.postDelayed(dismissSplash, SPLASH_DURATION_MS - SPLASH_FADE_MS);
+    }
+
+    private void fadeOutSplash() {
+        View splash = startupSplash;
+        if (splash == null) return;
+        startupSplash = null;
+        FrameLayout content = (FrameLayout) splash.getParent();
+        splash.animate().alpha(0f).setDuration(SPLASH_FADE_MS)
+            .withEndAction(() -> content.removeView(splash)).start();
     }
 
     private void configureInsets() {
@@ -238,6 +327,10 @@ public final class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         finishFileSelection(null);
+        if (startupSplash != null) {
+            startupSplash.removeCallbacks(dismissSplash);
+            startupSplash = null;
+        }
         ((FrameLayout) site.getParent()).removeView(site);
         site.destroy();
         super.onDestroy();
