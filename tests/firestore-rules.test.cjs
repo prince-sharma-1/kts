@@ -108,6 +108,19 @@ test('Firestore account and enquiry boundaries', { skip: !host }, async t => {
       await denied(fs.updateDoc(fs.doc(inactive, 'users/inactive'), { active: true }));
       await fs.setDoc(fs.doc(owner, 'enterpriseOperations/owner-write'), record);
     });
+    await t.test('IT employer lead assignment respects venture access', async () => {
+      await seed('itEmployerLeads/employer', { name: 'Test employer', venture: 'it', status: 'new' });
+      const lead = fs.doc(owner, 'itEmployerLeads/employer');
+      await fs.getDocs(fs.collection(owner, 'itEmployerLeads'));
+      await denied(fs.getDoc(fs.doc(manager, 'itEmployerLeads/employer')));
+      const followUp = () => ({ status: 'qualified', notes: 'Callback', updatedBy: 'owner', updatedAt: fs.serverTimestamp(), followUpDate: '2026-12-12' });
+      await denied(fs.updateDoc(lead, { ...followUp(), assignedTo: 'manager' }));
+      await denied(fs.updateDoc(lead, { ...followUp(), assignedTo: 'owner', followUpDate: '12/12/2026' }));
+      await fs.updateDoc(lead, { ...followUp(), assignedTo: 'owner' });
+      assert.equal((await fs.getDoc(lead)).data().assignedTo, 'owner');
+      await fs.updateDoc(lead, { ...followUp(), assignedTo: '', followUpDate: '' });
+    });
+
     await t.test('follow-up writes cannot forge authors or delete enquiry records', async () => {
       await denied(fs.updateDoc(fs.doc(owner, 'enquiryRequests/demo'), { status: 'closed', notes: 'Forged', updatedBy: 'manager', updatedAt: fs.serverTimestamp() }));
       await denied(fs.deleteDoc(fs.doc(owner, 'enquiryRequests/demo')));

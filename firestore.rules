@@ -95,8 +95,14 @@ service cloud.firestore {
     }
 
     function canManageEnquiry(ventureId) {
-      let profile = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
-      return staffRole() && (profile.role == 'enterprise_owner'
+      return eligibleEnquiryStaff(request.auth.uid, ventureId);
+    }
+
+    function eligibleEnquiryStaff(uid, ventureId) {
+      let profile = get(/databases/$(database)/documents/users/$(uid)).data;
+      return profile.get('active', true) == true
+        && profile.role in ['enterprise_owner', 'operations_manager', 'project_manager', 'business_development', 'developer', 'specialist']
+        && (profile.role == 'enterprise_owner'
         || ((profile.role in ['operations_manager', 'project_manager'] || hasBusinessDevelopment(profile))
           && (profile.venture == ventureId
             || ventureId in profile.get('managedVentures', [])
@@ -105,11 +111,18 @@ service cloud.firestore {
             || (ventureId == 'enterprise' && profile.role in ['operations_manager', 'project_manager']))));
     }
 
-    function validFollowUp() {
+    function validFollowUp(ventureId, statuses) {
+      let assignee = request.resource.data.get('assignedTo', '');
+      let due = request.resource.data.get('followUpDate', '');
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'status', 'notes', 'updatedAt', 'updatedBy'
+          'status', 'notes', 'updatedAt', 'updatedBy', 'assignedTo', 'followUpDate'
         ])
-        && request.resource.data.status in ['new', 'contacted', 'scheduled', 'closed']
+        && request.resource.data.status in statuses
+        && assignee is string
+        && (assignee == '' || assignee == resource.data.get('assignedTo', '')
+          || (assignee.matches('^[^/]{1,128}$') && eligibleEnquiryStaff(assignee, ventureId)))
+        && due is string
+        && (due == '' || due.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$'))
         && request.resource.data.notes is string
         && request.resource.data.notes.size() <= 2000
         && request.resource.data.updatedAt == request.time
@@ -141,7 +154,8 @@ service cloud.firestore {
         && request.resource.data.consent == true
         && request.resource.data.createdAt == request.time;
       allow read: if request.auth != null && canManageEnquiry(resource.data.venture);
-      allow update: if request.auth != null && canManageEnquiry(resource.data.venture) && validFollowUp();
+      allow update: if request.auth != null && canManageEnquiry(resource.data.venture)
+        && validFollowUp(resource.data.venture, ['new', 'contacted', 'scheduled', 'closed']);
       allow delete: if false;
     }
 
@@ -231,7 +245,14 @@ service cloud.firestore {
         && request.resource.data.details is string
         && request.resource.data.details.size() <= 1000
         && request.resource.data.createdAt is timestamp;
-      allow read, update: if itStaff();
+      allow read: if itStaff() || (request.auth != null && canManageEnquiry('it'));
+      allow update: if request.auth != null && canManageEnquiry('it')
+        && validFollowUp('it', ['new', 'contacted', 'qualified', 'scheduled', 'closed']);
+      allow update: if itStaff()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt'])
+        && request.resource.data.status in ['contacted', 'qualified']
+        && resource.data.status != 'closed'
+        && request.resource.data.updatedAt == request.time;
       allow delete: if false;
     }
 
@@ -306,7 +327,8 @@ service cloud.firestore {
         && request.resource.data.message.size() <= 1000
         && request.resource.data.timestamp is timestamp;
       allow read: if request.auth != null && canManageEnquiry('academy');
-      allow update: if request.auth != null && canManageEnquiry('academy') && validFollowUp();
+      allow update: if request.auth != null && canManageEnquiry('academy')
+        && validFollowUp('academy', ['new', 'contacted', 'scheduled', 'closed']);
       allow delete: if false;
     }
   }
